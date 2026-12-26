@@ -42,9 +42,7 @@ final class StraylightConnector extends SQLiteConnector
      */
     private function openSyncedFile(array $config, bool $readOnly): SyncedFile
     {
-        [$disk, $path] = [
-            Arr::string($config, 'disk'), Arr::string($config, 'path'),
-        ];
+        [$disk, $path] = array_map(Arr::string($config, ?), ['disk', 'path']);
 
         return SyncedFile::open(
             new FileSynchronizer(Storage::disk($disk), $path),

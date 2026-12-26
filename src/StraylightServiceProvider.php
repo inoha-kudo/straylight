@@ -16,13 +16,11 @@ final class StraylightServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/straylight.php', 'straylight');
 
-        Config::set([
-            'database.connections.straylight' => [
-                ...Config::array('straylight.connection'),
-                'url' => null,
-                'database' => ':memory:',
-                'journal_mode' => 'DELETE',
-            ],
+        Config::set('database.connections.straylight', [
+            ...Config::array('straylight.connection'),
+            'url' => null,
+            'database' => ':memory:',
+            'journal_mode' => 'DELETE',
         ]);
     }
 
@@ -35,22 +33,22 @@ final class StraylightServiceProvider extends ServiceProvider
         }
 
         DB::extend('straylight', function (array $config, string $name) {
+            $connector = new StraylightConnector;
+
             $connection = new StraylightConnection(
-                fn () => new StraylightConnector()->connect($config),
+                $connector->connect($config, ...),
                 Arr::string($config, 'database'),
                 Arr::string($config, 'prefix'),
                 ['driver' => 'sqlite', 'name' => $name] + $config,
             );
 
             if (Arr::get($config, 'lock.store') !== null) {
-                $connection->setReadPdo(fn () => new StraylightConnector()->connectReadOnly($config));
+                $connection->setReadPdo($connector->connectReadOnly($config, ...));
             }
 
             return $connection;
         });
 
-        $this->app->terminating(function () {
-            StraylightConnection::purgeAll();
-        });
+        $this->app->terminating(StraylightConnection::purgeAll(...));
     }
 }

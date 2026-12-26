@@ -43,7 +43,7 @@ final class StraylightService
 
     private function hasActiveTransaction(): bool
     {
-        return new Collection(DB::getConnections())
+        return Collection::make(DB::getConnections())
             ->only(self::CONNECTION_NAMES)
             ->contains(fn (Connection $connection) => $connection->transactionLevel() > 0);
     }
