@@ -16,9 +16,9 @@ final class PDOStraylight extends Sqlite
         array $options = [],
     ) {
         try {
-            parent::__construct('sqlite:'.$this->file->path(), options: $options);
+            parent::__construct('sqlite:'.$file->path(), options: $options);
         } catch (\Throwable $e) {
-            $this->file->discard();
+            $file->discard();
 
             throw $e;
         }

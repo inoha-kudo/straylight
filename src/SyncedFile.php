@@ -17,7 +17,7 @@ final class SyncedFile
         private readonly ?FileLock $lock,
         bool $readOnly,
     ) {
-        $this->path = $this->synchronizer->pull();
+        $this->path = $synchronizer->pull();
         $this->originalHash = $readOnly ? null : $this->hash();
     }
 

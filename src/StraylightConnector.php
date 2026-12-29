@@ -21,7 +21,7 @@ final class StraylightConnector extends SQLiteConnector
     public function createConnection($dsn, array $config, array $options): \PDO
     {
         return new PDOStraylight(
-            $this->openSyncedFile($config, ($options[Sqlite::ATTR_OPEN_FLAGS] ?? null) === Sqlite::OPEN_READONLY),
+            $this->openSyncedFile($config, (Arr::integer($options, Sqlite::ATTR_OPEN_FLAGS, 0) & Sqlite::OPEN_READONLY) !== 0),
             $options,
         );
     }
@@ -32,7 +32,6 @@ final class StraylightConnector extends SQLiteConnector
     public function connectReadOnly(array $config): \PDO
     {
         return $this->connect(array_replace_recursive($config, [
-            'lock' => ['store' => null],
             'options' => [Sqlite::ATTR_OPEN_FLAGS => Sqlite::OPEN_READONLY],
         ]));
     }
@@ -46,7 +45,7 @@ final class StraylightConnector extends SQLiteConnector
 
         return SyncedFile::open(
             new FileSynchronizer(Storage::disk($disk), $path),
-            $this->createLock($config, 'straylight:'.sha1($disk.':'.$path)),
+            $readOnly ? null : $this->createLock($config, 'straylight:'.sha1($disk.':'.$path)),
             $readOnly,
         );
     }
